@@ -1,5 +1,11 @@
-# Daftarkan paket yang benar-benar dipakai beserta versinya.
-# Contoh:
-# pandas==2.2.2
-# scikit-learn==1.5.1
-# matplotlib==3.9.0
+# Python 3.14.4. Versi sama dengan yang dipakai saat eksperimen.
+numpy==2.5.4
+pandas==3.1.0
+scipy==1.18.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+xgboost==3.4.1
+lightgbm==4.7.0
+shap==0.54.1
+mapie==1.6.0
+tabpfn==9.2.0

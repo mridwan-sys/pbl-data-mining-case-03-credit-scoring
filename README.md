@@ -30,36 +30,65 @@ tabel di bawah supaya pembaca artikel dapat mengunduhnya sendiri.
 
 | Hal | Isi |
 |---|---|
-| Nama dataset | |
-| Penyedia | |
-| Tautan unduh | |
-| Lisensi atau ketentuan pakai | |
-| Boleh diunggah ulang? | *(cek halaman lisensinya, jangan dikira-kira)* |
-| Tanggal diunduh | |
-| Jumlah baris dan kolom | |
-| Versi atau rilis | |
+| Nama dataset | Home Credit Default Risk, berkas `application_train.csv` |
+| Penyedia | Home Credit, melalui kompetisi Kaggle (2018) |
+| Tautan unduh | https://www.kaggle.com/competitions/home-credit-default-risk/data |
+| Lisensi atau ketentuan pakai | Aturan kompetisi Kaggle (tab Rules), disetujui sebelum mengunduh |
+| Boleh diunggah ulang? | Tidak |
+| Tanggal diunduh | 29 Oktober 2026 |
+| Jumlah baris dan kolom | 307.511 baris, 122 kolom (mentah); 100.000 baris, 104 fitur numerik (sampel bertingkat) |
+| Versi atau rilis | Kompetisi 2018 |
+
+Rincian variabel, pembersihan, dan keterbatasan: [hasil/kartu-data.md](hasil/kartu-data.md).
 
 ### Cara mengunduh
 
-Tulis langkahnya di sini, atau sediakan `src/unduh_data.py` yang mengunduh otomatis.
-Kalau pengunduhan memerlukan akun atau persetujuan ketentuan, tulis langkahnya apa adanya
-— pembaca artikel perlu tahu bahwa langkah itu ada.
-
-```
-# contoh
-python src/unduh_data.py --keluaran data/
-```
+1. Masuk ke akun Kaggle, buka tautan unduh di atas, lalu setujui aturan kompetisinya.
+2. Unduh `home-credit-default-risk.zip`.
+3. Simpan zip itu di `data/raw/home-credit-default-risk/`. Folder `data/` tidak ikut disetor.
 
 ## Cara menjalankan
 
+Semua perintah dijalankan dari folder utama repositori.
+
 ```
 pip install -r requirements.txt
-python src/01_praproses.py
-python src/02_latih.py
-python src/03_evaluasi.py
+python src/siapkan_kredit.py --sampel 100000
+python src/case03_eksperimen.py
+python src/case03_rq1.py
+python src/case03_minggu11.py
+python src/case03_minggu12.py
+python src/case03_mapie.py
 ```
 
-Sesuaikan nama berkasnya dengan kode yang sebenarnya dibuat.
+Tabel dan gambar artikel dibuat dari keluaran di atas:
+
+```
+mkdir keluaran
+python src/ulang_oof.py data/processed/kredit.csv keluaran
+python src/gambar3_4.py results keluaran
+```
+
+`tabel_gambar2_5.py` membaca `oof_seed0.csv` dan `kredit.csv` dari satu folder, jadi salin
+`data/processed/kredit.csv` ke `keluaran/` dulu, lalu:
+
+```
+python src/tabel_gambar2_5.py results keluaran keluaran
+```
+
+TabPFN memerlukan akun Prior Labs untuk mengunduh modelnya. Tanpa TabPFN, jalankan
+`python src/case03_rq1.py --tanpa-tabpfn`.
+
+| Skrip | Isi |
+|---|---|
+| `siapkan_kredit.py` | sampel bertingkat, pembersihan, kelompok umur |
+| `case03_eksperimen.py` | empat model, kalibrasi, sapuan ambang, audit keadilan (5 lipatan x 3 seed) |
+| `case03_rq1.py` | kurva belajar TabPFN dan boosting |
+| `case03_minggu11.py` | SHAP dan ablasi umur |
+| `case03_minggu12.py` | Friedman-Nemenyi, corrected t-test, bootstrap |
+| `case03_mapie.py` | prediksi konformal |
+| `ulang_oof.py`, `tabel_gambar2_5.py`, `gambar3_4.py` | tabel dan gambar artikel |
+| `dmkit/` | perkakas bersama kelas |
 
 ## Keluaran
 
@@ -68,29 +97,36 @@ Daftar di bawah menghubungkan tabel dan gambar artikel dengan skrip penghasilnya
 
 | Keluaran di artikel | Dihasilkan oleh | Berkas di `hasil/` |
 |---|---|---|
-| Tabel 1 | | |
-| Tabel 2 | | |
-| Gambar 2 | | |
-| Gambar 3 | | |
-| Gambar 4 | | |
+| Tabel 1 | `case03_eksperimen.py`, `tabel_gambar2_5.py` | `tabel1.md` |
+| Tabel 2 | `case03_eksperimen.py`, `tabel_gambar2_5.py` | `tabel2.md` |
+| Tabel 3 | `case03_rq1.py`, `tabel_gambar2_5.py` | `tabel3.md` |
+| Gambar 1 | digambar terpisah (diagram alur) | `gambar1.png` |
+| Gambar 2 | `ulang_oof.py`, `tabel_gambar2_5.py` | `gambar2.png` |
+| Gambar 3 | `gambar3_4.py` | `gambar3.png` |
+| Gambar 4 | `gambar3_4.py` | `gambar4.png` |
+| Gambar 5 | `tabel_gambar2_5.py` | `gambar5.png` |
+
+Ambang optimal 0,15 berlaku untuk rasio biaya FN : FP = 5 : 1.
 
 ## Catatan reproduktibilitas
 
 | Hal | Isi |
 |---|---|
-| Versi Python | |
-| Seed acak | |
-| Perkiraan waktu jalan | |
-| Kebutuhan memori | |
+| Versi Python | 3.14.4 |
+| Seed acak | 0, 1, 2 |
+| Perkiraan waktu jalan | eksperimen utama 23,7 menit di laptop; TabPFN di CPU jauh lebih lama |
+| Kebutuhan memori | belum diukur |
+
+Protokol lengkap beserta sidik jari berkas data: [hasil/protokol.json](hasil/protokol.json).
 
 ## Status
 
-- [ ] Sumber data terdokumentasi
-- [ ] Kode praproses
-- [ ] Kode pemodelan
-- [ ] Kode evaluasi
-- [ ] Gambar hasil lengkap
-- [ ] Seluruh angka naskah terisi dari keluaran kode
+- [x] Sumber data terdokumentasi
+- [x] Kode praproses
+- [x] Kode pemodelan
+- [x] Kode evaluasi
+- [x] Gambar hasil lengkap
+- [x] Seluruh angka naskah terisi dari keluaran kode
 - [ ] Naskah lolos `tools/cek-placeholder.py`
 
 ## Memeriksa naskah sebelum setor
